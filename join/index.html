@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Join an Off-Grid Hub table</title>
+<style>
+  :root { --ink:#122620; --navy:#4A2A18; --deep:#2C5A4C; --sea:#9A6530; --cream:#F6E7C6; --gold:#FFCF4A; --orange:#E58A24; --green:#7DB850; --soft:#EBD5AE; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px;
+         background: radial-gradient(circle at 50% 0%, #3F7A66 0%, var(--deep) 45%, var(--ink) 100%);
+         color: var(--cream); font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { width:min(94vw, 460px); background:var(--navy); border:3px solid var(--gold); border-radius:22px;
+         padding:28px 22px 24px; text-align:center; box-shadow:0 10px 0 rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.45); }
+  .logo { font-size:3rem; line-height:1; margin-bottom:6px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+  h1 { margin:0 0 4px; font-size:2rem; color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.35); letter-spacing:.5px; }
+  p { margin:8px 0; line-height:1.45; }
+  .lead { font-size:1.15rem; color:#fff; }
+  .btn { display:block; width:100%; margin:14px 0 0; padding:16px; border:0; border-radius:14px; font-size:1.15rem;
+         font-weight:800; text-decoration:none; cursor:pointer; box-shadow:0 5px 0 rgba(0,0,0,.35); }
+  .btn:active { transform: translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+  .primary { background:var(--green); color:#1D2E0C; font-size:1.4rem; padding:20px; }
+  .gold { background:var(--gold); color:#3A2A00; }
+  .sea { background:var(--sea); color:#fff; }
+  .small { background:transparent; color:var(--soft); box-shadow:none; border:2px solid rgba(235,213,174,.45); font-size:1rem; padding:12px; }
+  .gets { margin-top:22px; padding-top:16px; border-top:2px dashed rgba(255,207,74,.45); }
+  .gets h2 { margin:0; font-size:1.05rem; color:var(--gold); }
+  .gets .row { display:flex; gap:10px; }
+  .gets .row .btn { flex:1; margin-top:10px; padding:14px 6px; font-size:1rem; }
+  .msg { min-height:1.4em; font-size:.95rem; color:var(--gold); }
+  .err { color:#FFB199; font-size:1.1rem; }
+  .hint { font-size:.9rem; color:var(--soft); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">&#127968;</div>
+  <h1>Off-Grid Hub</h1>
+  <div id="ok" hidden>
+    <p class="lead">You've been invited to an Off-Grid Hub table!</p>
+    <button id="open" class="btn primary" type="button">Open Off-Grid Hub</button>
+    <button id="copy" class="btn gold" type="button">Copy invite code</button>
+    <p id="msg" class="msg" aria-live="polite"></p>
+    <p class="hint">Already have Off-Grid Hub? Tap <b>Open Off-Grid Hub</b>.<br>On a computer, you can also copy the invite and use <b>Join &rarr; Paste invite</b> in the game.</p>
+    <div class="gets">
+      <h2>Don't have Off-Grid Hub yet? Get it here:</h2>
+      <p class="hint" data-ask>Ask the friend who invited you: in their game, <b>Home &rarr; Share the game</b> sends you the app over Wi-Fi.</p>
+      <a class="btn sea" data-get="android" hidden>Android</a>
+      <div class="row">
+        <a class="btn small" data-get="windows" hidden>Windows</a>
+        <a class="btn small" data-get="linux" hidden>Linux</a>
+      </div>
+      <p class="hint">After installing, open this invite link again, or copy the invite and tap <b>Paste invite</b>.</p>
+    </div>
+  </div>
+  <div id="bad" hidden>
+    <p class="err">This invite link looks incomplete. Ask your friend to send it again.</p>
+    <div class="gets">
+      <h2>Get Off-Grid Hub:</h2>
+      <p class="hint" data-ask>Ask the friend who invited you: in their game, <b>Home &rarr; Share the game</b> sends you the app over Wi-Fi.</p>
+      <a class="btn sea" data-get="android" hidden>Android</a>
+      <div class="row">
+        <a class="btn small" data-get="windows" hidden>Windows</a>
+        <a class="btn small" data-get="linux" hidden>Linux</a>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+// Everything stays on this device: no analytics, no external scripts, no network requests.
+// The invite code lives in the URL fragment (#c=...), which browsers never send to the web server.
+(function () {
+  var ANDROID_PACKAGE = "com.offgridgames.oghub"; // PlayerSettings applicationIdentifier (Android)
+  var PAGE = "https://crazycanadia.github.io/oghub/join/";
+
+  // Paste the Google Drive links here when the builds are uploaded. Empty ones stay hidden.
+  var GET = { android: "https://drive.google.com/uc?export=download&id=1HlD9p7Mq-bSETABr1uwxhVlKQLS6FDIk", windows: "https://drive.google.com/uc?export=download&id=1nnbj-HpLILJekRgQ_yJtqfQs89oOTfVy", linux: "https://drive.google.com/uc?export=download&id=1mmFQnaot6_mH8e8mNa6cAXDQPHpWUWLS" };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-get]"), function (a) { var u = GET[a.getAttribute("data-get")]; if (u) { a.href = u; a.hidden = false; } });
+  if (GET.android || GET.windows || GET.linux) Array.prototype.forEach.call(document.querySelectorAll("[data-ask]"), function (p) { p.hidden = true; });
+
+  function readCode() {
+    var src = (location.hash || "").replace(/^#/, "");
+    if (!src) src = (location.search || "").replace(/^\?/, "");
+    var parts = src.split("&");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].slice(0, 2).toLowerCase() !== "c=") continue;
+      var v;
+      try { v = decodeURIComponent(parts[i].slice(2)); } catch (e) { continue; }
+      v = v.trim();
+      if (/^HTR1\.[A-Za-z0-9_-]{20,200}$/.test(v)) return v;
+    }
+    return null;
+  }
+  var code = readCode();
+  if (!code) { document.getElementById("bad").hidden = false; return; }
+  document.getElementById("ok").hidden = false;
+
+  var enc = encodeURIComponent(code);
+  var inviteLink = PAGE + "#c=" + enc;
+  var ua = navigator.userAgent;
+  var isAndroid = /Android/i.test(ua);
+  var appLink = "oghub://join?c=" + enc;
+  // Android, app not installed: Chrome opens browser_fallback_url, which is this page again with "noapp=1" (no auto-open loop).
+  var noApp = /(^|&)noapp=1(&|$)/.test((location.hash || "").replace(/^#/, ""));
+  var fallbackUrl = location.origin + location.pathname + "#c=" + enc + "&noapp=1";
+  var openLink = isAndroid
+    ? "intent://join?c=" + enc + "#Intent;scheme=oghub;package=" + ANDROID_PACKAGE +
+      ";S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) + ";end"
+    : appLink;
+
+  var msg = document.getElementById("msg");
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done(ok);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    copyText(inviteLink, function (ok) {
+      msg.textContent = ok ? "Invite copied! Open Off-Grid Hub, tap Join, then Paste invite." : "Couldn't copy automatically. Copy the address from the address bar instead.";
+    });
+  });
+
+  // Copy the invite when heading to a download, so the game can offer "Join copied invite?" after installing.
+  function copyQuiet() { copyText(inviteLink, function () {}); }
+  var links = document.querySelectorAll("#ok .gets a");
+  for (var k = 0; k < links.length; k++) links[k].addEventListener("click", copyQuiet);
+
+  document.getElementById("open").addEventListener("click", function () {
+    copyQuiet();
+    window.location.href = openLink;
+    if (!isAndroid) {
+      var t = setTimeout(function () {
+        if (!document.hidden) msg.textContent = "Off-Grid Hub didn't open? Use Copy invite code, or get the game below.";
+      }, 2000);
+      window.addEventListener("blur", function () { clearTimeout(t); }, { once: true });
+    }
+  });
+
+  if (noApp) msg.textContent = "Off-Grid Hub isn't installed on this device yet. Get it below, then open this link again.";
+
+  // Try to open the app right away (works when installed; browsers may ask "Open Off-Grid Hub?").
+  // In-app browsers such as Messenger's often block this, so the Open Off-Grid Hub button stays visible.
+  if (!noApp) { try { window.location.href = openLink; } catch (e) {} }
+})();
+</script>
+</body>
+</html>
